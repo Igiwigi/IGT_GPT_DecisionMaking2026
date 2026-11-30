@@ -18,7 +18,7 @@ root_path <- "~/IGT_LLM_DecisionMaking"
 #root_path <- "C:/Users/Igiba/Documents/decision_making_course/IGT_GPT_DecisionMaking2026" #on laptop, too lazy to fix
 
 # select group and read in data 
-group_name = groups[3] # grp1: human, grp2: gpt_old, grp3: gpt_new
+group_name = groups[1] # grp1: human, grp2: gpt_old, grp3: gpt_new
 
 ### CODE ###
 

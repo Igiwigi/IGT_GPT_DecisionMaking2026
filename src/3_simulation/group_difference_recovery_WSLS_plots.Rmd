@@ -16,7 +16,8 @@ pacman::p_load(tidyverse, ggpubr, gridExtra, grid)
 # ---------------------------
 # PATHS
 # ---------------------------
-root_path <- "~/IGT_LLM_DecisionMaking"
+#root_path <- "~/IGT_LLM_DecisionMaking"
+root_path <- "C:/Users/Igiba/Documents/decision_making_proj/IGT_GPT_DecisionMaking2026"
 results_dir <- file.path(root_path, "src/3_simulation/recovery/results/group_diff") 
 plot_dir <- file.path(results_dir, "plots")
 dir.create(plot_dir, showWarnings = FALSE)
@@ -155,6 +156,8 @@ combined_mu <- ggarrange(plotlist = mu_plots, nrow = 1, common.legend = TRUE, le
 #save
 ggsave(file.path(plot_dir, "mu_recovery_by_group_prob_ggplot.png"),
        plot = combined_mu, width = 12, height = 4, dpi = 300, bg = "white")
+
+combined_mu
 ```
 
 
@@ -254,6 +257,8 @@ combined_contrast <- ggarrange(plotlist = contrast_plots, nrow = 1, common.legen
 #save
 ggsave(file.path(plot_dir, "group_contrast_recovery_prob_ggplot.png"),
        plot = combined_contrast, width = 12, height = 4, dpi = 300, bg = "white")
+
+combined_contrast
 ```
 
 
@@ -321,6 +326,8 @@ combined_density <- ggarrange(plotlist = density_plots, nrow = 1, common.legend 
                     face = "bold", size = 14))
 ggsave(file.path(plot_dir, "mu_density_by_group_prob_ggplot.png"),
        plot = combined_density, width = 12, height = 4, dpi = 300, bg = "white")
+
+combined_density
 ```
 
 # ---------------------------
@@ -355,8 +362,8 @@ density_metrics <- map_dfr(PARAMS, function(param) {
         group = group,
         sim_id = sim_id,
         true_val = true_val,
-        post_mean = mean(post_samples),
-        post_median = median(post_samples),
+        #post_mean = mean(post_samples),
+        post_median = median(post_samples), #remember, were using the median!!
         post_sd = sd(post_samples),
         ci_lower = quantile(post_samples, 0.025),
         ci_upper = quantile(post_samples, 0.975),
@@ -372,12 +379,12 @@ density_metrics <- map_dfr(PARAMS, function(param) {
     summarise(
       parameter = param,
       true_val_probit = unique(true_val),
-      mean_post_mean = mean(post_mean),
+      mean_post_median = mean(post_median),
       mean_post_sd = mean(post_sd),
       mean_ci_lower = mean(ci_lower),
       mean_ci_upper = mean(ci_upper),
-      RMSE = sqrt(mean((post_mean - true_val)^2)),
-      Bias = mean(post_mean - true_val),
+      RMSE = sqrt(mean((post_median - true_val)^2)),
+      Bias = mean(post_median - true_val),
       Coverage = mean(coverage),  # Proportion of sims where 95% CI contained true value
       .groups = "drop"
     ) %>%
@@ -390,7 +397,7 @@ density_metrics_table <- density_metrics %>%
     Parameter = PARAM_LABELS[parameter],
     Group = group,
     `True (Probit)` = sprintf("%.3f", true_val_probit),
-    `Mean (Probit)` = sprintf("%.3f", mean_post_mean),
+    `Mean (Probit)` = sprintf("%.3f", mean_post_median),
     `SD (Probit)` = sprintf("%.3f", mean_post_sd),
     `95% CI (Probit)` = sprintf("[%.3f, %.3f]", mean_ci_lower, mean_ci_upper),
     RMSE = sprintf("%.3f", RMSE),
@@ -420,6 +427,8 @@ ggsave(file.path(plot_dir, "mu_density_metrics_table.png"),
 # Save as CSV
 write.csv(density_metrics_table, file.path(plot_dir, "mu_density_metrics.csv"), 
           row.names = FALSE)
+
+density_metrics_table
 ```
 
 # ---------------------------
@@ -529,6 +538,7 @@ ggsave(file.path(plot_dir, "contrast_detection_rate.png"),
 
 write.csv(detection_summary[, c("parameter", "contrast", "true_diff", "detection_rate")],
           file.path(plot_dir, "contrast_detection_rate.csv"), row.names = FALSE)
-```
 
+detection_plot
+```
 

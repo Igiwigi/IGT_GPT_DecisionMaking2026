@@ -446,3 +446,42 @@ print(aggregate(
   data = df_diag,
   FUN = extreme_percent
 ))
+
+# ---------------------------
+# FINAL FIGURE (paper version!! so the figures are the same for group-diff & param recovery): A = subject level, B = group means
+# ---------------------------
+labels <- c(prob_stay_win = "P(Stay | Win)", prob_switch_lose = "P(Switch | Lose)")
+
+recovery_panel <- function(true_v, infer_v, title, scale, ...) {
+  ok <- complete.cases(true_v, infer_v)
+  true_v <- true_v[ok]; infer_v <- infer_v[ok]
+  r    <- cor(true_v, infer_v)
+  rmse <- sqrt(mean((infer_v - true_v)^2))
+  bias <- mean(infer_v - true_v)
+  plot(true_v, infer_v, main = title,
+       xlab = paste0("True (", scale, ")"), ylab = paste0("Recovered (", scale, ")"), ...)
+  abline(a = 0, b = 1, col = "red")
+  legend("topleft", bty = "n", cex = 0.85,
+         legend = sprintf("r = %.3f\nRMSE = %.3f\nBias = %.3f\nn = %d",
+                          r, rmse, bias, length(true_v)))
+}
+
+png(file.path(results_dir, "figure_parameter_recovery.png"),
+    width = 2000, height = 2000, res = 200)
+par(mfrow = c(2, 2), mar = c(4.5, 4.5, 2.5, 1), oma = c(0, 2, 0, 0))
+
+# A) subject level (probability scale)
+for (p in names(labels)) {
+  recovery_panel(df_indiv_complete[[paste0("true_", p)]],
+                 df_indiv_complete[[paste0("infer_", p)]],
+                 labels[p], "probability", pch = 20, cex = 0.4)
+}
+# B) group means (probit scale)
+for (p in names(labels)) {
+  recovery_panel(df_complete[[paste0("true_mu_", p, "_raw")]],
+                 df_complete[[paste0("infer_mu_", p, "_raw")]],
+                 labels[p], "probit")
+}
+mtext("A)", side = 2, outer = TRUE, at = 0.97, las = 1, line = 0.5, font = 2, cex = 1.3)
+mtext("B)", side = 2, outer = TRUE, at = 0.47, las = 1, line = 0.5, font = 2, cex = 1.3)
+dev.off()

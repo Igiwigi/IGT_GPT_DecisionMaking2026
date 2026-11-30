@@ -52,18 +52,26 @@ rhat_long <- rhat_data %>%
 # ---------------------------
 # PLOT 1: RHAT DISTRIBUTION BY PARAMETER
 # ---------------------------
+ref_lines <- data.frame(
+  yint  = c(1.01),
+  label = c("1.01 (ideal)")
+)
+
 p1 <- ggplot(rhat_long, aes(x = parameter, y = rhat)) +
   geom_boxplot(aes(fill = param_type)) +
+  geom_hline(data = ref_lines, aes(yintercept = yint, linetype = label), colour = "red") +
   coord_flip() +
+  scale_y_continuous(labels = scales::label_number(accuracy = 0.01)) +
+  scale_linetype_manual(values = c("1.01 (ideal)" = "dotted", "1.1 (acceptable)" = "dashed")) +
   labs(
     title = "Rhat Distribution by Parameter",
-    subtitle = "1.1 (acceptable), 1.01 (ideal)",
     x = "Parameter",
     y = "Rhat",
-    fill = "Parameter Type"
+    fill = "Parameter Type",
+    linetype = "R-hat threshold"
   ) +
   theme_bw() +
-  theme(legend.position = "bottom")
+  theme(legend.position = "bottom", legend.box = "vertical")
 p1
 
 ggsave(file.path(results_dir, "rhat_distribution_by_parameter_WSLS.png"),

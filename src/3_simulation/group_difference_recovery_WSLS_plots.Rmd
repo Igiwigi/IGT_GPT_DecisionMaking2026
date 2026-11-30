@@ -16,8 +16,8 @@ pacman::p_load(tidyverse, ggpubr, gridExtra, grid)
 # ---------------------------
 # PATHS
 # ---------------------------
-#root_path <- "~/IGT_LLM_DecisionMaking"
-root_path <- "C:/Users/Igiba/Documents/decision_making_proj/IGT_GPT_DecisionMaking2026"
+root_path <- "~/IGT_LLM_DecisionMaking"
+#root_path <- "C:/Users/Igiba/Documents/decision_making_proj/IGT_GPT_DecisionMaking2026"
 results_dir <- file.path(root_path, "src/3_simulation/recovery/results/group_diff") 
 plot_dir <- file.path(results_dir, "plots")
 dir.create(plot_dir, showWarnings = FALSE)
@@ -104,7 +104,7 @@ mu_plots <- map(PARAMS, function(param){
     group_by(group) %>%
     summarise(
       RMSE = sqrt(mean((rec - true)^2)),
-      Bias = mean(rec - true),
+      Bias = round(mean(rec - true),2) + 0,
       .groups = "drop"
     )
   

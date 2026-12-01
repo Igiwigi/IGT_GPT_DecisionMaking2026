@@ -1,5 +1,6 @@
 # -------------------------------
 # Posterior parameter correlation / identifiability plots
+# not included in paper!
 # -------------------------------
 
 if(!require(pacman)) install.packages("pacman")
@@ -11,10 +12,10 @@ pacman::p_load(ggplot2, bayesplot)
 # Paths and groups
 # -------------------------------
 root_path <- "~/IGT_LLM_DecisionMaking"
-root_path <- "C:/Users/Igiba/Documents/decision_making_course/IGT_GPT_DecisionMaking2026" #for laptop
+root_path <-  "C:/Users/Igiba/Documents/IGT_LLM_DecisionMaking" #on laptop, too lazy to fix
 
 groups <- c("ahn_hc", "gpt_OLD_2023", "gpt_NEW_2025")
-param_path <- file.path(root_path, "src/2_estimation/results/simpler_models")
+param_path <- file.path(root_path, "src/2_estimation/estimation_results/simpler_models")
 cor_dir <- file.path(root_path, "src/2_estimation/posterior_predictive_checks/parameter_correlations")
 
 if(!dir.exists(cor_dir)) dir.create(cor_dir, recursive = TRUE)

@@ -10,7 +10,7 @@ set.seed(2026)
 # Paths and group names
 # -------------------------------
 root_path <- "~/IGT_LLM_DecisionMaking"
-root_path <- "C:/Users/Igiba/Documents/decision_making_course/IGT_GPT_DecisionMaking2026" #on laptop, too lazy to fix
+root_path <- "C:/Users/Igiba/Documents/IGT_LLM_DecisionMaking" #on laptop, too lazy to fix
 
 groups <- c("ahn_hc", "gpt_OLD_2023", "gpt_NEW_2025")  # human → old → new
 
@@ -19,7 +19,7 @@ groups <- c("ahn_hc", "gpt_OLD_2023", "gpt_NEW_2025")  # human → old → new
 # -------------------------------
 param_list <- list()
 for(g in groups){
-  param_file <- file.path(root_path, "src", "2_estimation", "results", 
+  param_file <- file.path(root_path, "src", "2_estimation", "estimation_results", 
                           "simpler_models", paste0("param_estimated_WSLS_", g, ".csv"))
   param_list[[g]] <- read.csv(param_file)
 }

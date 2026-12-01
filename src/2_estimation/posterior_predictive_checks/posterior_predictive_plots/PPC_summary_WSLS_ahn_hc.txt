@@ -9,9 +9,9 @@ If a p value is < 0.05 or > 0.95, the model may be missing this aspect of the da
 
 SWITCHES:
   Observed total: 2068
-  Predicted mean: 2066.6 [2005.0, 2131.0]
-  Bayesian p-value: 0.464
+  Predicted mean: 2066.9 [2004.0, 2130.0]
+  Bayesian p-value: 0.492
 
 WIN-STAY / LOSE-SWITCH:
-  Win-Stay:    Obs=0.326, Pred=0.326 [0.302, 0.352], p=0.526
-  Lose-Switch: Obs=0.804, Pred=0.802 [0.763, 0.842], p=0.465
+  Win-Stay:    Obs=0.326, Pred=0.326 [0.302, 0.351], p=0.517
+  Lose-Switch: Obs=0.804, Pred=0.802 [0.761, 0.841], p=0.469

@@ -7,13 +7,13 @@ pacman::p_load(R2jags, ggplot2, dplyr, gridExtra)
 set.seed(2026) 
 
 # ---- Settings ----
-root_path <- "~/IGT_LLM_DecisionMaking"
-root_path <-  "C:/Users/Igiba/Documents/decision_making_course/IGT_GPT_DecisionMaking2026" #on laptop, too lazy to fix
+#root_path <- "~/IGT_LLM_DecisionMaking"
+root_path <-  "C:/Users/Igiba/Documents/IGT_LLM_DecisionMaking" #on laptop, too lazy to fix
 groups <- c("ahn_hc", "gpt_OLD_2023", "gpt_NEW_2025")
 group_name <- groups[3] # which group to do PPC on (RUN 3 TIMES!)
 
 # ---- Load data ----
-fitfile <- file.path(root_path, "src", "2_estimation", "results", "simpler_models",
+fitfile <- file.path(root_path, "src", "2_estimation", "estimation_results", "simpler_models",
                      paste0("jags_fit_WSLS_", group_name, ".RData"))
 
 #This data is stored in GIT LFS ('git lfs install' to fetch them)
@@ -42,8 +42,9 @@ X <- X / 100
 x_pred <- samples$BUGSoutput$sims.list$x_pred
 
 #use a random subset of 1000 posterior draws (the loops below are slow
-draw_idx <- sample(dim(x_pred)[1], min(1000, dim(x_pred)[1]))
-x_pred <- x_pred[draw_idx, , , drop = FALSE]
+#draw_idx <- sample(dim(x_pred)[1], min(1000, dim(x_pred)[1]))
+#x_pred <- x_pred[draw_idx, , , drop = FALSE]
+# --> trying with NOT subsetting
 
 n_sims <- dim(x_pred)[1]
 

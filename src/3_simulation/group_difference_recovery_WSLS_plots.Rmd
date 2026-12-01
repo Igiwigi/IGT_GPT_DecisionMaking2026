@@ -372,14 +372,13 @@ density_metrics <- map_dfr(PARAMS, function(param) {
     })
   })
 
-   
   # Aggregate across simulations to get recovery performance
   sim_summaries %>%
     group_by(group) %>%
     summarise(
       parameter = param,
       true_val_probit = unique(true_val),
-      mean_post_median = mean(post_median),
+      mean_post_median = mean(post_median), #recovered value
       mean_post_sd = mean(post_sd),
       mean_ci_lower = mean(ci_lower),
       mean_ci_upper = mean(ci_upper),
@@ -391,21 +390,35 @@ density_metrics <- map_dfr(PARAMS, function(param) {
     relocate(parameter, group)
 })
 
+# NEW: R-hat = highest value across the 30 simulations, per group & parameter (group mean only)
+# (from results = group_params_recovery.csv, loaded at the top)
+rhat_summary <- results %>%
+  select(sim_id, group, rhat_prob_stay_win, rhat_prob_switch_lose) %>%
+  pivot_longer(starts_with("rhat_"), names_to = "parameter",
+               names_prefix = "rhat_", values_to = "rhat") %>%
+  group_by(parameter, group) %>%
+  summarise(max_rhat = max(rhat, na.rm = TRUE), .groups = "drop")
+
+density_metrics <- density_metrics %>%
+  select(-any_of("max_rhat")) %>%                               # NEW: avoids duplicate columns if the chunk is rerun
+  left_join(rhat_summary, by = c("parameter", "group"))          # NEW
+
 # Format for display
 density_metrics_table <- density_metrics %>%
   mutate(
     Parameter = PARAM_LABELS[parameter],
     Group = group,
-    `True (Probit)` = sprintf("%.3f", true_val_probit),
-    `Mean (Probit)` = sprintf("%.3f", mean_post_median),
-    `SD (Probit)` = sprintf("%.3f", mean_post_sd),
-    `95% CI (Probit)` = sprintf("[%.3f, %.3f]", mean_ci_lower, mean_ci_upper),
-    RMSE = sprintf("%.3f", RMSE),
-    Bias = sprintf("%.3f", Bias),
-    `Coverage (95% Credible Interval)` = sprintf("%.0f%%", Coverage * 100)
+    `True (Probit)` = sprintf("%.2f", true_val_probit),
+    `Mean Median (Probit)` = sprintf("%.2f", mean_post_median),
+    `SD (Probit)` = sprintf("%.2f", mean_post_sd),                             
+    `95% CI (Probit)` = sprintf("[%.2f, %.2f]", mean_ci_lower, mean_ci_upper), 
+    RMSE = sprintf("%.2f", RMSE),
+    Bias = sprintf("%.2f", Bias),
+    `Coverage (95% Credible Interval)` = sprintf("%.0f%%", Coverage * 100),
+    `Max R-hat` = sprintf("%.3f", max_rhat)                      # NEW: 3 decimals, otherwise all show 1.00
   ) %>%
-  select(Parameter, Group, `True (Probit)`, `Mean (Probit)`, `SD (Probit)`, 
-         `95% CI (Probit)`, RMSE, Bias, `Coverage (95% Credible Interval)`)
+  select(Parameter, Group, `True (Probit)`, `Mean Median (Probit)`, `SD (Probit)`, 
+         `95% CI (Probit)`, RMSE, Bias, `Coverage (95% Credible Interval)`, `Max R-hat`)  # NEW: added column
 
 # Create table grob
 table_grob <- tableGrob(density_metrics_table, rows = NULL, 
@@ -420,15 +433,18 @@ title <- grid::textGrob("Density Plot Metrics (Probit Space)",
 table_with_title <- arrangeGrob(title, table_grob, 
                                 heights = c(0.1, 0.9), nrow = 2)
 
-# Save as PNG
+# Save as PNG (NEW: a bit wider for the extra column)
 ggsave(file.path(plot_dir, "mu_density_metrics_table.png"), 
-       plot = table_with_title, width = 12, height = 4, dpi = 300, bg = "white")
+       plot = table_with_title, width = 13.5, height = 4, dpi = 300, bg = "white")
 
 # Save as CSV
 write.csv(density_metrics_table, file.path(plot_dir, "mu_density_metrics.csv"), 
           row.names = FALSE)
 
-density_metrics_table
+density_metrics_table #edited version added into paper
+density_metrics %>% mutate(across(where(is.numeric), ~ round(.x, 3))) # NEW: 3 decimals so R-hat is readable
+
+#pnorm(1.476) #0.93
 ```
 
 # ---------------------------
